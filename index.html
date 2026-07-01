@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rutina Luciano</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2330;
+    --accent: #00e5a0;
+    --accent2: #0066ff;
+    --warn: #ff6b35;
+    --text: #e2e6f0;
+    --muted: #5a6175;
+    --recovery: #00e5a0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 90px;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(180deg, #0d1018 0%, #0a0c10 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+    flex-shrink: 0;
+  }
+  .header h1 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+  }
+  .header h1 span { color: var(--accent); }
+  .header p { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .lca-badge {
+    background: rgba(0,229,160,.1);
+    border: 1px solid rgba(0,229,160,.25);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* TABS */
+  .nav-tabs { display: flex; gap: 6px; }
+  .nav-tab {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 6px;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+  }
+  .nav-tab:hover { border-color: rgba(0,229,160,.3); }
+  .nav-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0c10;
+  }
+  .nav-tab .tl { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .nav-tab .tn { font-size: 10px; opacity: .7; margin-top: 1px; }
+  .nav-tab.active .tn { opacity: .8; }
+
+  /* MAIN */
+  .main { padding: 16px; max-width: 480px; margin: 0 auto; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* TIMER */
+  .rest-timer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .timer-wrap {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .timer-ring {
+    width: 56px;
+    height: 56px;
+    display: block;
+  }
+  .timer-ring-bg { fill: none; stroke: var(--border); stroke-width: 3; }
+  .timer-ring-fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 151;
+    stroke-dashoffset: 0;
+    transform-origin: 28px 28px;
+    transform: rotate(-90deg);
+    transition: stroke-dashoffset .5s linear, stroke .3s;
+  }
+  .timer-ring-fill.warning { stroke: var(--warn); }
+  .timer-center {
+    position: absolute;
+    top: 0; left: 0;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    pointer-events: none;
+    line-height: 1;
+  }
+  .timer-center.warning { color: var(--warn); }
+  .timer-center.done-t { color: var(--recovery); }
+  .timer-info { flex: 1; }
+  .timer-info b { font-size: 13px; display: block; margin-bottom: 2px; }
+  .timer-info p { font-size: 11px; color: var(--muted); }
+  .timer-status { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--accent); margin-top: 3px; }
+  .timer-btns { display: flex; flex-direction: column; gap: 5px; }
+  .timer-btn {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .timer-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0c10;
+  }
+  .timer-btn:hover { opacity: .85; }
+
+  /* PROGRESS */
+  .progress-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-bar-inner { flex: 1; }
+  .progress-bar-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+  .progress-bar-header span { color: var(--muted); }
+  .progress-bar-header b { color: var(--accent); font-family: 'Space Mono', monospace; }
+  .bar-track { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 2px; transition: width .4s ease; }
+  .pct-label { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; color: var(--accent); min-width: 44px; text-align: right; }
+
+  /* DAY HEADER */
+  .day-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .day-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+  .day-header h2 { font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+  .day-header p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .day-focus { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+  .focus-tag { font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 4px; font-family: 'Space Mono', monospace; }
+  .focus-tag.torso  { background: rgba(0,102,255,.15); color: #6699ff; border: 1px solid rgba(0,102,255,.25); }
+  .focus-tag.core   { background: rgba(0,229,160,.1); color: var(--accent); border: 1px solid rgba(0,229,160,.2); }
+  .focus-tag.quad   { background: rgba(255,107,53,.12); color: #ff9066; border: 1px solid rgba(255,107,53,.2); }
+  .focus-tag.lca    { background: rgba(0,229,160,.08); color: var(--accent); border: 1px solid rgba(0,229,160,.15); }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 18px 0 8px;
+    padding-left: 2px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .note {
+    background: rgba(0,102,255,.07);
+    border: 1px solid rgba(0,102,255,.2);
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 12px;
+    color: #7aa3ff;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .note strong { color: #9dbfff; }
+
+  /* EXERCISE CARD */
+  .exercise-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: border-color .2s, opacity .2s;
+  }
+  .exercise-card.done { opacity: .45; border-color: rgba(0,229,160,.4); }
+  .exercise-card.done .ex-header { background: rgba(0,229,160,.04); }
+
+  .ex-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .ex-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    min-width: 18px;
+  }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-name { font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .ex-sets {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-family: 'Space Mono', monospace;
+  }
+  .ex-sets b { color: var(--accent); }
+  .ex-tags { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+  .ex-tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 3px; font-family: 'Space Mono', monospace; }
+  .ex-tag.torso  { background: rgba(0,102,255,.15); color: #6699ff; }
+  .ex-tag.core   { background: rgba(0,229,160,.1); color: var(--accent); }
+  .ex-tag.quad   { background: rgba(255,107,53,.12); color: #ff9066; }
+  .ex-tag.lca    { background: rgba(0,229,160,.06); color: #60c99a; }
+  .ex-tag.super  { background: rgba(255,107,53,.1); color: #ff9066; }
+
+  .ex-actions { display: flex; gap: 6px; align-items: center; }
+  .btn-done {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+  .btn-done:hover { border-color: var(--accent); color: var(--accent); }
+  .exercise-card.done .btn-done { background: var(--accent); border-color: var(--accent); color: #0a0c10; }
+  .btn-expand {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    border: none;
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .2s;
+  }
+  .btn-expand.open { transform: rotate(180deg); }
+
+  /* DETAIL */
+  .ex-detail { display: none; padding: 0 13px 13px; border-top: 1px solid var(--border); }
+  .ex-detail.open { display: block; }
+  .detail-tip {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #b0b8cc;
+    line-height: 1.65;
+    margin-top: 12px;
+    margin-bottom: 8px;
+  }
+  .detail-tip strong { color: var(--accent); }
+  .lca-note {
+    background: rgba(0,229,160,.06);
+    border: 1px solid rgba(0,229,160,.18);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: #60c99a;
+    line-height: 1.5;
+  }
+  .lca-note::before { content: "🦵 "; }
+
+  /* WEIGHT LOG */
+  .weight-log { background: var(--surface2); border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+  .weight-log-title { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; font-family: 'Space Mono', monospace; }
+  .weight-input-row { display: flex; gap: 6px; align-items: center; }
+  .weight-input { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; color: var(--text); font-size: 13px; font-family: 'Space Mono', monospace; outline: none; }
+  .weight-input:focus { border-color: var(--accent); }
+  .weight-unit { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .btn-save-weight { background: var(--accent); color: #0a0c10; border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: 'Space Grotesk', sans-serif; }
+  .weight-history { margin-top: 8px; }
+  .weight-history-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border); }
+  .weight-history-item:last-child { border-bottom: none; }
+  .wh-date { font-size: 10px; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .wh-val { font-size: 12px; font-weight: 700; font-family: 'Space Mono', monospace; color: var(--text); }
+  .wh-diff { font-size: 10px; font-family: 'Space Mono', monospace; }
+  .wh-diff.up { color: var(--accent); }
+  .wh-diff.down { color: var(--warn); }
+  .wh-diff.eq { color: var(--muted); }
+
+  /* ===== STATS ===== */
+  .stats-hero { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; position: relative; overflow: hidden; }
+  .stats-hero::before { content:''; position:absolute; top:0;left:0;right:0; height:2px; background:linear-gradient(90deg,var(--accent2),var(--accent)); }
+  .stats-hero h2 { font-size:15px; font-weight:700; margin-bottom:12px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box { background: var(--surface2); border-radius: 10px; padding: 13px; }
+  .stat-box .sb-val { font-size: 26px; font-weight: 700; font-family: 'Space Mono', monospace; color: var(--accent); line-height: 1; }
+  .stat-box .sb-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .stat-box .sb-sub { font-size: 10px; color: var(--accent); margin-top: 2px; font-family: 'Space Mono', monospace; }
+
+  .sessions-section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .sessions-section h3 { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+  .session-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .session-item:last-child { border-bottom: none; }
+  .si-day { font-size: 13px; font-weight: 600; }
+  .si-date { font-size: 11px; color: var(--muted); margin-top: 1px; font-family: 'Space Mono', monospace; }
+  .si-badge { display: inline-block; background: rgba(0,229,160,.12); color: var(--accent); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; font-family: 'Space Mono', monospace; }
+
+  .weights-section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .weights-section h3 { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+  .ex-weight-summary { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .ex-weight-summary:last-child { border-bottom: none; }
+  .ews-name { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+  .ews-bars { display: flex; gap: 4px; align-items: flex-end; height: 36px; }
+  .ews-bar { flex: 1; background: rgba(0,102,255,.2); border-radius: 3px 3px 0 0; min-height: 4px; }
+  .ews-bar.latest { background: var(--accent); }
+  .ews-bar-val { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--muted); text-align: center; margin-top: 2px; }
+  .ews-meta { display: flex; justify-content: space-between; margin-top: 6px; }
+  .ews-meta span { font-size: 10px; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .ews-meta b { color: var(--accent); }
+
+  .btn-mark-session { width: 100%; background: var(--accent); color: #0a0c10; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 14px; font-family: 'Space Grotesk', sans-serif; transition: opacity .2s; }
+  .btn-mark-session:hover { opacity: .9; }
+  .btn-clear { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 5px 10px; font-size: 11px; cursor: pointer; font-family: 'Space Grotesk', sans-serif; }
+  .empty-state { text-align: center; padding: 24px; color: var(--muted); font-size: 13px; }
+
+  /* ===== MEMORY CHAT ===== */
+  .chat-fab {
+    position: fixed;
+    bottom: 24px; right: 16px;
+    width: 48px; height: 48px;
+    background: var(--accent);
+    color: #0a0c10;
+    border: none;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 200;
+    box-shadow: 0 4px 16px rgba(0,229,160,.4);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .2s;
+  }
+  .chat-fab:hover { transform: scale(1.1); }
+  .chat-panel {
+    position: fixed;
+    bottom: 82px; right: 16px;
+    width: calc(100vw - 32px);
+    max-width: 360px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.5);
+    z-index: 199;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .chat-panel.open { display: flex; }
+  .chat-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .chat-header b { font-size: 13px; }
+  .chat-header span { font-size: 11px; color: var(--muted); }
+  .chat-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; }
+  .chat-messages {
+    padding: 12px;
+    height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .chat-msg {
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 8px 10px;
+    border-radius: 10px;
+    max-width: 90%;
+  }
+  .chat-msg.user { background: var(--accent2); color: #fff; align-self: flex-end; border-radius: 10px 10px 2px 10px; }
+  .chat-msg.assistant { background: var(--surface2); color: var(--text); align-self: flex-start; border-radius: 10px 10px 10px 2px; }
+  .chat-msg.thinking { color: var(--muted); font-style: italic; }
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    outline: none;
+  }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-send {
+    background: var(--accent);
+    color: #0a0c10;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .chat-send:disabled { opacity: .5; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>Rutina <span>Luciano</span></h1>
+        <p>3 veces por semana · Post-operación LCA</p>
+      </div>
+    </div>
+
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchScreen('day',0)">
+      <div class="tl">DÍA 1</div><div class="tn">Fuerza</div>
+    </div>
+    <div class="nav-tab" onclick="switchScreen('day',1)">
+      <div class="tl">DÍA 2</div><div class="tn">Densidad</div>
+    </div>
+    <div class="nav-tab" onclick="switchScreen('day',2)">
+      <div class="tl">DÍA 3</div><div class="tn">Transfer.</div>
+    </div>
+    <div class="nav-tab" onclick="switchScreen('stats',-1)">
+      <div class="tl">📊</div><div class="tn">Stats</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- TIMER -->
+  <div class="rest-timer" id="timerWidget">
+    <div class="timer-wrap">
+      <svg class="timer-ring" viewBox="0 0 56 56">
+        <circle class="timer-ring-bg" cx="28" cy="28" r="24"/>
+        <circle class="timer-ring-fill" id="timerRing" cx="28" cy="28" r="24"/>
+      </svg>
+      <div class="timer-center" id="timerDisplay">1:30</div>
+    </div>
+    <div class="timer-info">
+      <b>Descanso entre series</b>
+      <p>Persiste aunque cierres la app</p>
+      <div class="timer-status" id="timerStatus">— listo</div>
+    </div>
+    <div class="timer-btns">
+      <button class="timer-btn primary" id="timerBtn" onclick="toggleTimer()">START</button>
+      <button class="timer-btn" onclick="resetTimer()">↺ reset</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar" id="progressWidget">
+    <div class="progress-bar-inner">
+      <div class="progress-bar-header">
+        <span>Progreso del día</span>
+        <b id="progressText">0 / 0</b>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="pct-label" id="pctLabel">0%</div>
+  </div>
+
+  <!-- ===== DÍA 1 ===== -->
+  <div class="screen active" id="screen-day-0">
+    <div class="day-header">
+      <h2>Día 1 — Fuerza y Estabilidad</h2>
+      <p>Torso completo con foco en pecho, espalda y core. Sin carga en piernas.</p>
+      <div class="day-focus">
+        <span class="focus-tag torso">Torso</span>
+        <span class="focus-tag core">Core</span>
+        <span class="focus-tag lca">Sin carga rodilla</span>
+      </div>
+    </div>
+    <div class="note"><strong>Entrada en calor (5–10 min):</strong> Movilidad articular de hombros, muñecas y columna. Gatos contentos/enojados, rotaciones.</div>
+
+    <div class="section-label">Entrenamiento</div>
+
+    <div class="exercise-card" id="d0-e0">
+      <div class="ex-header" onclick="toggleDetail('d0-e0')">
+        <span class="ex-num">01</span>
+        <div class="ex-info">
+          <div class="ex-name">Press de Banca con Mancuernas (o máquina)</div>
+          <div class="ex-sets"><b>3×10–12</b> · Descanso 90s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Pecho</span><span class="ex-tag torso">Tríceps</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d0-e0')">✓</button>
+          <button class="btn-expand" id="btn-d0-e0">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d0-e0">
+        <div class="detail-tip">Escápulas juntas y abajo durante todo el movimiento. <strong>Bajada controlada 3 seg.</strong> Si el banco está ocupado, máquina de pecho es equivalente.</div>
+        <div class="weight-log" id="wl-d0-e0"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d0-e1">
+      <div class="ex-header" onclick="toggleDetail('d0-e1')">
+        <span class="ex-num">02</span>
+        <div class="ex-info">
+          <div class="ex-name">Tirón en Polea Alta (Lat Pulldown)</div>
+          <div class="ex-sets"><b>3×10–12</b> · Descanso 90s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Espalda alta</span><span class="ex-tag torso">Bíceps</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d0-e1')">✓</button>
+          <button class="btn-expand" id="btn-d0-e1">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d0-e1">
+        <div class="detail-tip">Agarre prono ancho de hombros. <strong>Codos hacia abajo y atrás.</strong> Pecho levemente inclinado, contraé el dorsal al bajar la barra.</div>
+        <div class="lca-note">Sentado, sin carga en rodilla. Ideal para esta etapa post-op.</div>
+        <div class="weight-log" id="wl-d0-e1"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d0-e2">
+      <div class="ex-header" onclick="toggleDetail('d0-e2')">
+        <span class="ex-num">03</span>
+        <div class="ex-info">
+          <div class="ex-name">Press de Hombros Sentado con Mancuernas</div>
+          <div class="ex-sets"><b>3×12</b> · Descanso 90s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Hombros</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d0-e2')">✓</button>
+          <button class="btn-expand" id="btn-d0-e2">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d0-e2">
+        <div class="detail-tip">Sentado, espalda apoyada. Core activado. <strong>Empujá hacia arriba sin arquear la lumbar.</strong> No bloquees los codos arriba.</div>
+        <div class="weight-log" id="wl-d0-e2"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d0-e3">
+      <div class="ex-header" onclick="toggleDetail('d0-e3')">
+        <span class="ex-num">04</span>
+        <div class="ex-info">
+          <div class="ex-name">Aperturas en Máquina (Pec Deck)</div>
+          <div class="ex-sets"><b>3×12–15</b> · Descanso 60s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Pecho</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d0-e3')">✓</button>
+          <button class="btn-expand" id="btn-d0-e3">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d0-e3">
+        <div class="detail-tip">Flexioná sutilmente los codos y <strong>empujá desde los codos</strong>, no desde las muñecas. Contraé el pecho al cerrar. Abrí lento, 3 seg.</div>
+        <div class="weight-log" id="wl-d0-e3"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d0-e4">
+      <div class="ex-header" onclick="toggleDetail('d0-e4')">
+        <span class="ex-num">05</span>
+        <div class="ex-info">
+          <div class="ex-name">Remo Bajo en Polea (agarre cerrado)</div>
+          <div class="ex-sets"><b>3×12</b> · Descanso 90s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Espalda media</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d0-e4')">✓</button>
+          <button class="btn-expand" id="btn-d0-e4">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d0-e4">
+        <div class="detail-tip">Sentado, espalda erguida. <strong>Tirá los codos hacia atrás</strong>, escápulas juntas al final. Sin balanceo de torso.</div>
+        <div class="lca-note">Posición sentada. Cero impacto en rodilla.</div>
+        <div class="weight-log" id="wl-d0-e4"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d0-e5">
+      <div class="ex-header" onclick="toggleDetail('d0-e5')">
+        <span class="ex-num">06</span>
+        <div class="ex-info">
+          <div class="ex-name">Extensión de Tríceps en Polea Alta (soga o barra)</div>
+          <div class="ex-sets"><b>3×12</b> · Descanso 60s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Tríceps</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d0-e5')">✓</button>
+          <button class="btn-expand" id="btn-d0-e5">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d0-e5">
+        <div class="detail-tip">Codos pegados al cuerpo, fijos. <strong>Abrí la soga hacia afuera en la extensión total.</strong> Bajada controlada 3 seg.</div>
+        <div class="weight-log" id="wl-d0-e5"></div>
+      </div>
+    </div>
+
+    <div class="section-label">Zona Media · Core</div>
+
+    <div class="exercise-card" id="d0-e6">
+      <div class="ex-header" onclick="toggleDetail('d0-e6')">
+        <span class="ex-num">07</span>
+        <div class="ex-info">
+          <div class="ex-name">Plancha Tradicional (Plank)</div>
+          <div class="ex-sets"><b>3×30–45 seg</b> · Descanso 45s</div>
+          <div class="ex-tags"><span class="ex-tag core">Core</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d0-e6')">✓</button>
+          <button class="btn-expand" id="btn-d0-e6">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d0-e6">
+        <div class="detail-tip">Cuerpo en línea recta. <strong>Ombligo adentro, glúteos apretados.</strong> No dejes caer las caderas.</div>
+        <div class="lca-note">Posición en el suelo, sin carga en rodilla. Activás el core que estabiliza la articulación.</div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d0-e7">
+      <div class="ex-header" onclick="toggleDetail('d0-e7')">
+        <span class="ex-num">08</span>
+        <div class="ex-info">
+          <div class="ex-name">Bichos Muertos (Dead Bugs)</div>
+          <div class="ex-sets"><b>3×10 por lado</b> · Descanso 45s</div>
+          <div class="ex-tags"><span class="ex-tag core">Core</span><span class="ex-tag lca">Estabilidad</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d0-e7')">✓</button>
+          <button class="btn-expand" id="btn-d0-e7">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d0-e7">
+        <div class="detail-tip">Acostado boca arriba, brazos al techo, rodillas a 90°. <strong>Extendé brazo y pierna contraria simultáneamente</strong> sin despegar la zona lumbar del suelo. Volvé lento.</div>
+        <div class="lca-note">Uno de los mejores ejercicios de control motor en rehabilitación de LCA. Priorizá la calidad sobre la velocidad.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DÍA 2 ===== -->
+  <div class="screen" id="screen-day-1">
+    <div class="day-header">
+      <h2>Día 2 — Densidad y Control</h2>
+      <p>Torso con énfasis en hombros posteriores y postura. Brazos en superset.</p>
+      <div class="day-focus">
+        <span class="focus-tag torso">Torso</span>
+        <span class="focus-tag torso">Hombros</span>
+        <span class="focus-tag core">Core</span>
+        <span class="focus-tag lca">Sin carga rodilla</span>
+      </div>
+    </div>
+    <div class="note"><strong>Entrada en calor (5–10 min):</strong> Movilidad de hombros, escápulas y pecho. Rotaciones internas/externas con banda.</div>
+
+    <div class="section-label">Entrenamiento</div>
+
+    <div class="exercise-card" id="d1-e0">
+      <div class="ex-header" onclick="toggleDetail('d1-e0')">
+        <span class="ex-num">01</span>
+        <div class="ex-info">
+          <div class="ex-name">Remo en Máquina (apoyo en pecho)</div>
+          <div class="ex-sets"><b>3×10–12</b> · Descanso 90s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Espalda</span><span class="ex-tag lca">Cero carga piernas</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d1-e0')">✓</button>
+          <button class="btn-expand" id="btn-d1-e0">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d1-e0">
+        <div class="detail-tip">Pecho apoyado en el pad, cuerpo firme. <strong>Codos hacia atrás, escápulas juntas al final.</strong> Tronco quieto durante todo el movimiento.</div>
+        <div class="lca-note">El pad elimina cualquier compensación con las piernas. Ideal para esta etapa.</div>
+        <div class="weight-log" id="wl-d1-e0"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d1-e1">
+      <div class="ex-header" onclick="toggleDetail('d1-e1')">
+        <span class="ex-num">02</span>
+        <div class="ex-info">
+          <div class="ex-name">Press Inclinado con Mancuernas</div>
+          <div class="ex-sets"><b>3×10–12</b> · Descanso 90s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Pecho alto</span><span class="ex-tag torso">Hombros</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d1-e1')">✓</button>
+          <button class="btn-expand" id="btn-d1-e1">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d1-e1">
+        <div class="detail-tip">Banco a ~30–45°. Escápulas juntas. <strong>No abras demasiado los codos</strong> (máx. 75° del cuerpo) para proteger el manguito rotador.</div>
+        <div class="weight-log" id="wl-d1-e1"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d1-e2">
+      <div class="ex-header" onclick="toggleDetail('d1-e2')">
+        <span class="ex-num">03</span>
+        <div class="ex-info">
+          <div class="ex-name">Vuelos Laterales en Polea Baja (a una mano)</div>
+          <div class="ex-sets"><b>3×12–15 por lado</b> · Descanso 60s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Hombros</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d1-e2')">✓</button>
+          <button class="btn-expand" id="btn-d1-e2">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d1-e2">
+        <div class="detail-tip">Agarrate de la estructura con la mano libre para estabilizarte. <strong>Subí hasta la altura del hombro, bajá en 4 seg.</strong> La polea da tensión constante, mejor que mancuerna.</div>
+        <div class="weight-log" id="wl-d1-e2"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d1-e3">
+      <div class="ex-header" onclick="toggleDetail('d1-e3')">
+        <span class="ex-num">04</span>
+        <div class="ex-info">
+          <div class="ex-name">Remo al Mentón con Barra o Polea</div>
+          <div class="ex-sets"><b>3×12</b> · Descanso 60s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Hombros</span><span class="ex-tag torso">Trapecios</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d1-e3')">✓</button>
+          <button class="btn-expand" id="btn-d1-e3">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d1-e3">
+        <div class="detail-tip">Agarre a la altura de los hombros o más ancho. <strong>Codos siempre más altos que las muñecas.</strong> Subí hasta el mentón, bajá lento.</div>
+        <div class="weight-log" id="wl-d1-e3"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d1-e4">
+      <div class="ex-header" onclick="toggleDetail('d1-e4')">
+        <span class="ex-num">05</span>
+        <div class="ex-info">
+          <div class="ex-name">Vuelos Posteriores en Máquina / Face Pulls</div>
+          <div class="ex-sets"><b>3×12–15</b> · Descanso 60s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Hombros post.</span><span class="ex-tag torso">Postura</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d1-e4')">✓</button>
+          <button class="btn-expand" id="btn-d1-e4">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d1-e4">
+        <div class="detail-tip"><strong>Reverse Pec Deck:</strong> ajustá los brazos hacia adelante, empujá hacia atrás controlado. <strong>Face Pull en polea:</strong> jalá hacia la frente abriendo los codos hacia los lados. Ambos trabajan el deltoides posterior y los romboides.</div>
+        <div class="weight-log" id="wl-d1-e4"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d1-e5">
+      <div class="ex-header" onclick="toggleDetail('d1-e5')">
+        <span class="ex-num">06</span>
+        <div class="ex-info">
+          <div class="ex-name">SuperSet — Curl Bíceps + Extensión Tríceps Polea</div>
+          <div class="ex-sets"><b>3×(12+12)</b> · Sin descanso entre ej. · 90s entre series</div>
+          <div class="ex-tags"><span class="ex-tag super">SUPERSET</span><span class="ex-tag torso">Bíceps</span><span class="ex-tag torso">Tríceps</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d1-e5')">✓</button>
+          <button class="btn-expand" id="btn-d1-e5">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d1-e5">
+        <div class="detail-tip"><strong>Curl de bíceps</strong> con mancuernas → inmediatamente <strong>extensión de tríceps en polea</strong>. Eso es 1 serie. Descansás 90s y repetís. Codos fijos en ambos ejercicios.</div>
+        <div class="weight-log" id="wl-d1-e5"></div>
+      </div>
+    </div>
+
+    <div class="section-label">Zona Media · Core</div>
+
+    <div class="exercise-card" id="d1-e6">
+      <div class="ex-header" onclick="toggleDetail('d1-e6')">
+        <span class="ex-num">07</span>
+        <div class="ex-info">
+          <div class="ex-name">Press Pallof en Polea o Banda Elástica</div>
+          <div class="ex-sets"><b>3×12 por lado</b> · Descanso 45s</div>
+          <div class="ex-tags"><span class="ex-tag core">Core</span><span class="ex-tag lca">Anti-rotación</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d1-e6')">✓</button>
+          <button class="btn-expand" id="btn-d1-e6">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d1-e6">
+        <div class="detail-tip">De pie lateral a la polea. Agarrá con ambas manos al pecho y <strong>extendé los brazos al frente resistiendo la rotación.</strong> Mantené 1 seg extendido, volvé controlado.</div>
+        <div class="lca-note">Ejercicio de anti-rotación: activa el core profundo que estabiliza la rodilla durante movimientos deportivos.</div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d1-e7">
+      <div class="ex-header" onclick="toggleDetail('d1-e7')">
+        <span class="ex-num">08</span>
+        <div class="ex-info">
+          <div class="ex-name">Crujidos en Colchoneta (Crunches)</div>
+          <div class="ex-sets"><b>3×15</b> · Descanso 45s</div>
+          <div class="ex-tags"><span class="ex-tag core">Core</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d1-e7')">✓</button>
+          <button class="btn-expand" id="btn-d1-e7">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d1-e7">
+        <div class="detail-tip">Pies apoyados en el suelo. <strong>Subí solo los omóplatos del suelo</strong>, no el cuello. Exhalá al subir.</div>
+        <div class="lca-note">Pies apoyados planos, sin tensión en rodilla.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DÍA 3 ===== -->
+  <div class="screen" id="screen-day-2">
+    <div class="day-header">
+      <h2>Día 3 — Fuerza y Transferencia</h2>
+      <p>Trabajo de cuádriceps prescripto por kinesiólogo más torso y core.</p>
+      <div class="day-focus">
+        <span class="focus-tag quad">Cuádriceps</span>
+        <span class="focus-tag torso">Torso</span>
+        <span class="focus-tag core">Core</span>
+        <span class="focus-tag lca">Indicación kinésica</span>
+      </div>
+    </div>
+    <div class="note"><strong>Entrada en calor (5–10 min):</strong> Movilidad general. Activación suave de cuádriceps sin carga. Bici estática opcional 5 min.</div>
+
+    <div class="section-label">Entrenamiento</div>
+
+    <div class="exercise-card" id="d2-e0">
+      <div class="ex-header" onclick="toggleDetail('d2-e0')">
+        <span class="ex-num">01</span>
+        <div class="ex-info">
+          <div class="ex-name">Camilla de Cuádriceps a Una Pierna</div>
+          <div class="ex-sets"><b>4×10 por lado</b> · Descanso 90s</div>
+          <div class="ex-tags"><span class="ex-tag quad">Cuádríceps</span><span class="ex-tag lca">Prescripto kine</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d2-e0')">✓</button>
+          <button class="btn-expand" id="btn-d2-e0">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d2-e0">
+        <div class="detail-tip"><strong>Subida controlada, aguantá 1 segundo arriba haciendo fuerza,</strong> bajá despacio (3–4 seg). A una pierna para detectar y trabajar asimetrías entre la pierna operada y la sana.</div>
+        <div class="lca-note">Indicación directa del kinesiólogo. Empezá siempre por la pierna operada. Si sentís dolor articular (no muscular), parás inmediatamente.</div>
+        <div class="weight-log" id="wl-d2-e0"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d2-e1">
+      <div class="ex-header" onclick="toggleDetail('d2-e1')">
+        <span class="ex-num">02</span>
+        <div class="ex-info">
+          <div class="ex-name">Remo con Barra (o Polea Baja con Barra Recta)</div>
+          <div class="ex-sets"><b>3×10–12</b> · Descanso 90s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Espalda</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d2-e1')">✓</button>
+          <button class="btn-expand" id="btn-d2-e1">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d2-e1">
+        <div class="detail-tip">Torso inclinado ~45°, espalda neutra. <strong>Codos pegados al cuerpo, tirá hacia el ombligo.</strong> Alternativa en polea baja si hay gente en las barras.</div>
+        <div class="lca-note">Si hacés con barra libre de pie, mantené las rodillas levemente flexionadas pero sin doblar más de lo necesario para la postura.</div>
+        <div class="weight-log" id="wl-d2-e1"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d2-e2">
+      <div class="ex-header" onclick="toggleDetail('d2-e2')">
+        <span class="ex-num">03</span>
+        <div class="ex-info">
+          <div class="ex-name">Fondos en Máquina (sentado)</div>
+          <div class="ex-sets"><b>3×10–12</b> · Descanso 90s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Pecho</span><span class="ex-tag torso">Hombro ant.</span><span class="ex-tag torso">Tríceps</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d2-e2')">✓</button>
+          <button class="btn-expand" id="btn-d2-e2">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d2-e2">
+        <div class="detail-tip">Empujá hacia abajo controlado. <strong>No bloquees los codos al extender.</strong> Volvé en 3 seg. Sentado, sin carga en rodilla.</div>
+        <div class="lca-note">Máquina de dips sentado: no hay carga en articulación de rodilla.</div>
+        <div class="weight-log" id="wl-d2-e2"></div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d2-e3">
+      <div class="ex-header" onclick="toggleDetail('d2-e3')">
+        <span class="ex-num">04</span>
+        <div class="ex-info">
+          <div class="ex-name">Press Arnold con Mancuernas (sentado)</div>
+          <div class="ex-sets"><b>3×12</b> · Descanso 90s</div>
+          <div class="ex-tags"><span class="ex-tag torso">Hombros</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d2-e3')">✓</button>
+          <button class="btn-expand" id="btn-d2-e3">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d2-e3">
+        <div class="detail-tip">Arrancás con <strong>palmas mirándote a la cara</strong>, rotás hacia afuera al subir hasta que queden mirando al frente en la parte alta. Bajada inversa. Movimiento continuo y controlado.</div>
+        <div class="weight-log" id="wl-d2-e3"></div>
+      </div>
+    </div>
+
+    <div class="section-label">Zona Media · Core</div>
+
+    <div class="exercise-card" id="d2-e4">
+      <div class="ex-header" onclick="toggleDetail('d2-e4')">
+        <span class="ex-num">05</span>
+        <div class="ex-info">
+          <div class="ex-name">Plancha Lateral (Side Plank)</div>
+          <div class="ex-sets"><b>3×20–30 seg por lado</b> · Descanso 45s</div>
+          <div class="ex-tags"><span class="ex-tag core">Core</span><span class="ex-tag lca">Estabilidad</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d2-e4')">✓</button>
+          <button class="btn-expand" id="btn-d2-e4">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d2-e4">
+        <div class="detail-tip">Cuerpo en línea recta de cabeza a pies. <strong>Empujá la cadera hacia arriba</strong>, no la dejes caer. Podés apoyar en rodilla si es necesario en esta etapa.</div>
+        <div class="lca-note">Activa abductores de cadera que protegen la rodilla en plano frontal. Importante en rehabilitación.</div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d2-e5">
+      <div class="ex-header" onclick="toggleDetail('d2-e5')">
+        <span class="ex-num">06</span>
+        <div class="ex-info">
+          <div class="ex-name">Elevaciones de Piernas Acostado (Leg Raises)</div>
+          <div class="ex-sets"><b>3×12</b> · Descanso 45s</div>
+          <div class="ex-tags"><span class="ex-tag core">Abdomen bajo</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d2-e5')">✓</button>
+          <button class="btn-expand" id="btn-d2-e5">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d2-e5">
+        <div class="detail-tip">Acostado, manos debajo de los glúteos. <strong>Subí las piernas juntas a 90°, bajá sin tocar el suelo.</strong> Si hay dolor en la zona lumbar, flexioná levemente las rodillas.</div>
+        <div class="lca-note">Piernas relativamente rectas. Si la rodilla molesta, hacé la variante con rodillas flexionadas.</div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="d2-e6">
+      <div class="ex-header" onclick="toggleDetail('d2-e6')">
+        <span class="ex-num">07</span>
+        <div class="ex-info">
+          <div class="ex-name">Giros Rusos (Russian Twists)</div>
+          <div class="ex-sets"><b>3×12 por lado</b> · Descanso 45s</div>
+          <div class="ex-tags"><span class="ex-tag core">Oblicuos</span><span class="ex-tag lca">Talones apoyados</span></div>
+        </div>
+        <div class="ex-actions">
+          <button class="btn-done" onclick="toggleDone(event,'d2-e6')">✓</button>
+          <button class="btn-expand" id="btn-d2-e6">▾</button>
+        </div>
+      </div>
+      <div class="ex-detail" id="det-d2-e6">
+        <div class="detail-tip">Sentado, torso inclinado ~45°. <strong>Mantené los talones apoyados en el piso</strong> para asegurar estabilidad de rodilla. Girá el torso llevando las manos de lado a lado.</div>
+        <div class="lca-note">Talones siempre apoyados. No elevés los pies en esta etapa del post-op.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STATS ===== -->
+  <div class="screen" id="screen-stats">
+    <div class="stats-hero">
+      <h2>Estadísticas</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="sb-val" id="stat-sessions">0</div>
+          <div class="sb-label">Sesiones esta semana</div>
+          <div class="sb-sub">Meta: 3/semana</div>
+        </div>
+        <div class="stat-box">
+          <div class="sb-val" id="stat-streak">0</div>
+          <div class="sb-label">Semanas consecutivas</div>
+          <div class="sb-sub" id="stat-streak-sub">racha activa</div>
+        </div>
+        <div class="stat-box">
+          <div class="sb-val" id="stat-total">0</div>
+          <div class="sb-label">Total de sesiones</div>
+          <div class="sb-sub">desde el inicio</div>
+        </div>
+        <div class="stat-box">
+          <div class="sb-val" id="stat-goal-pct">0%</div>
+          <div class="sb-label">Objetivo semanal</div>
+          <div class="sb-sub" id="stat-goal-sub">— sesiones</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-mark-session" id="btnMarkSession" onclick="markSessionToday()">✓ Marcar sesión de hoy</button>
+
+    <div class="weights-section">
+      <h3>Progresión de pesos</h3>
+      <div id="weightsProgressContainer"></div>
+    </div>
+
+    <div class="sessions-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin-bottom:0">Historial</h3>
+        <button class="btn-clear" onclick="clearSessions()">Limpiar</button>
+      </div>
+      <div id="sessionHistory"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- MEMORY CHAT FAB -->
+<button class="chat-fab" onclick="toggleChat()" title="Consultar historial de pesos">💬</button>
+
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-header">
+    <div><b>Memoria de pesos</b><br><span>Preguntá sobre tu historial</span></div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg assistant">Hola Luciano 👋 Puedo decirte cuánto levantaste en cada ejercicio. Preguntame lo que quieras.</div>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInput" placeholder="ej: ¿cuánto hice en press banca?" onkeydown="if(event.key==='Enter') sendChat()">
+    <button class="chat-send" id="chatSend" onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+
+<script>
+// ============ STORAGE ============
+const KEY = 'luciano_gym_v1';
+const TIMER_KEY = 'luciano_timer_v1';
+
+function load() {
+  try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch(e) {}
+  return { sessions: [], weights: {} };
+}
+function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e) {} }
+
+let data = load();
+
+// ============ EXERCISES ============
+const EXERCISES = {
+  'd0-e0':'Press Banca Mancuernas','d0-e1':'Lat Pulldown','d0-e2':'Press Hombros',
+  'd0-e3':'Pec Deck','d0-e4':'Remo Polea Baja','d0-e5':'Extensión Tríceps',
+  'd1-e0':'Remo Máquina','d1-e1':'Press Inclinado','d1-e2':'Vuelos Laterales Polea',
+  'd1-e3':'Remo al Mentón','d1-e4':'Vuelos Posteriores','d1-e5':'Superset Bíceps+Tríceps',
+  'd2-e0':'Camilla Cuádriceps','d2-e1':'Remo con Barra','d2-e2':'Fondos Máquina',
+  'd2-e3':'Press Arnold',
+};
+
+// ============ WEIGHT LOG ============
+function renderWeightLog(exId) {
+  const c = document.getElementById('wl-' + exId);
+  if (!c) return;
+  const hist = (data.weights[exId] || []).slice(-5);
+  let histHTML = '';
+  if (hist.length > 0) {
+    histHTML = '<div class="weight-history">';
+    for (let i = hist.length - 1; i >= 0; i--) {
+      const e = hist[i];
+      let diff = '';
+      if (i > 0) {
+        const d = e.kg - hist[i-1].kg;
+        if (d > 0) diff = `<span class="wh-diff up">+${d}kg ↑</span>`;
+        else if (d < 0) diff = `<span class="wh-diff down">${d}kg ↓</span>`;
+        else diff = `<span class="wh-diff eq">= igual</span>`;
+      }
+      histHTML += `<div class="weight-history-item"><span class="wh-date">${e.date}</span><span class="wh-val">${e.kg}kg</span>${diff}</div>`;
+    }
+    histHTML += '</div>';
+  }
+  c.innerHTML = `<div class="weight-log-title">📦 Peso utilizado</div>
+    <div class="weight-input-row">
+      <input class="weight-input" type="number" id="wi-${exId}" placeholder="ej: 20" step="0.5" min="0">
+      <span class="weight-unit">kg</span>
+      <button class="btn-save-weight" onclick="saveWeight('${exId}')">Guardar</button>
+    </div>${histHTML}`;
+}
+
+function saveWeight(exId) {
+  const inp = document.getElementById('wi-' + exId);
+  const val = parseFloat(inp.value);
+  if (isNaN(val) || val <= 0) return;
+  if (!data.weights[exId]) data.weights[exId] = [];
+  const today = localDate();
+  const arr = data.weights[exId];
+  if (arr.length > 0 && arr[arr.length-1].date === today) arr[arr.length-1].kg = val;
+  else arr.push({ date: today, kg: val });
+  save(data);
+  inp.value = '';
+  renderWeightLog(exId);
+}
+
+// ============ NAV ============
+let currentDay = 0;
+function switchScreen(type, idx) {
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    t.classList.toggle('active', type === 'stats' ? i === 3 : i === idx);
+  });
+  const showW = type === 'day';
+  document.getElementById('timerWidget').style.display = showW ? 'flex' : 'none';
+  document.getElementById('progressWidget').style.display = showW ? 'flex' : 'none';
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  if (type === 'stats') {
+    document.getElementById('screen-stats').classList.add('active');
+    renderStats();
+  } else {
+    document.getElementById('screen-day-' + idx).classList.add('active');
+    currentDay = idx;
+    updateProgress();
+    document.getElementById('screen-day-' + idx).querySelectorAll('[id^="wl-"]').forEach(el => renderWeightLog(el.id.replace('wl-','')));
+  }
+}
+
+// ============ EXERCISE ============
+function toggleDetail(id) {
+  const det = document.getElementById('det-' + id);
+  const btn = document.getElementById('btn-' + id);
+  if (!det) return;
+  const open = det.classList.toggle('open');
+  if (btn) btn.classList.toggle('open', open);
+  if (open) renderWeightLog(id);
+}
+
+function toggleDone(e, id) {
+  e.stopPropagation();
+  document.getElementById(id).classList.toggle('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  const panel = document.getElementById('screen-day-' + currentDay);
+  if (!panel) return;
+  const all = panel.querySelectorAll('.exercise-card').length;
+  const done = panel.querySelectorAll('.exercise-card.done').length;
+  const pct = all ? Math.round(done / all * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = done + ' / ' + all;
+  document.getElementById('pctLabel').textContent = pct + '%';
+}
+
+// ============ PERSISTENT TIMER ============
+// Uses localStorage to store start timestamp so it survives page close
+const CIRC = 2 * Math.PI * 24; // 151.something
+let timerMax = 90;
+let timerRunning = false;
+let rafId = null;
+
+function getTimerState() {
+  try { const r = localStorage.getItem(TIMER_KEY); if (r) return JSON.parse(r); } catch(e) {}
+  return null;
+}
+function setTimerState(state) {
+  try { localStorage.setItem(TIMER_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function clearTimerState() {
+  try { localStorage.removeItem(TIMER_KEY); } catch(e) {}
+}
+
+function fmt(s) { return Math.floor(s/60) + ':' + (s%60<10?'0':'') + Math.floor(s%60); }
+
+function renderTimer(remaining, max) {
+  const disp = document.getElementById('timerDisplay');
+  const ring = document.getElementById('timerRing');
+  const status = document.getElementById('timerStatus');
+  const pct = Math.max(0, remaining / max);
+  const offset = CIRC * (1 - pct);
+
+  if (remaining <= 0) {
+    disp.textContent = '¡YA!';
+    disp.className = 'timer-center done-t';
+    ring.style.strokeDashoffset = CIRC;
+    ring.className = 'timer-ring-fill';
+    status.textContent = '✓ descansado';
+    document.getElementById('timerBtn').textContent = 'START';
+  } else {
+    disp.textContent = fmt(remaining);
+    const warn = remaining <= 15;
+    disp.className = 'timer-center' + (warn ? ' warning' : '');
+    ring.className = 'timer-ring-fill' + (warn ? ' warning' : '');
+    ring.style.strokeDashoffset = offset;
+    status.textContent = warn ? '⚡ casi listo' : '⏱ corriendo';
+  }
+}
+
+function tickTimer() {
+  const state = getTimerState();
+  if (!state || !state.startTs) { stopTimer(); return; }
+  const elapsed = (Date.now() - state.startTs) / 1000;
+  const remaining = Math.max(0, state.max - elapsed);
+  renderTimer(remaining, state.max);
+  if (remaining <= 0) {
+    stopTimer();
+    flashTitle();
+  } else {
+    rafId = requestAnimationFrame(tickTimer);
+  }
+}
+
+function startTimer() {
+  const state = getTimerState();
+  let max = timerMax;
+  // If already running (e.g. page reopen), resume
+  if (state && state.startTs) {
+    max = state.max;
+  } else {
+    setTimerState({ startTs: Date.now(), max: timerMax });
+  }
+  timerRunning = true;
+  document.getElementById('timerBtn').textContent = 'STOP';
+  document.getElementById('timerStatus').textContent = '⏱ corriendo';
+  rafId = requestAnimationFrame(tickTimer);
+}
+
+function stopTimer() {
+  timerRunning = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  document.getElementById('timerBtn').textContent = 'START';
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    clearTimerState();
+    stopTimer();
+    renderTimer(timerMax, timerMax);
+    document.getElementById('timerStatus').textContent = '— pausado';
+  } else {
+    startTimer();
+  }
+}
+
+function resetTimer() {
+  clearTimerState();
+  stopTimer();
+  renderTimer(timerMax, timerMax);
+  document.getElementById('timerStatus').textContent = '— listo';
+}
+
+function flashTitle() {
+  let f = 0;
+  const fl = setInterval(() => {
+    document.title = f++ % 2 === 0 ? '⏱ ¡YA! — Luciano Gym' : 'Rutina Luciano';
+    if (f > 5) { clearInterval(fl); document.title = 'Rutina Luciano'; }
+  }, 400);
+}
+
+// On page load: resume timer if was running
+function initTimer() {
+  const state = getTimerState();
+  if (state && state.startTs) {
+    const elapsed = (Date.now() - state.startTs) / 1000;
+    const remaining = state.max - elapsed;
+    if (remaining > 0) {
+      timerMax = state.max;
+      renderTimer(remaining, state.max);
+      startTimer();
+    } else {
+      clearTimerState();
+      renderTimer(0, timerMax);
+      document.getElementById('timerStatus').textContent = '✓ descansado';
+    }
+  } else {
+    renderTimer(timerMax, timerMax);
+  }
+}
+
+// ============ DATE HELPERS ============
+function localDate() {
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function getWeekStart(dateStr) {
+  const [y,m,da] = dateStr.split('-').map(Number);
+  const d = new Date(y, m-1, da);
+  const dow = d.getDay();
+  const diff = dow === 0 ? -6 : 1 - dow;
+  d.setDate(d.getDate() + diff);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+// ============ SESSIONS ============
+function markSessionToday() {
+  const today = localDate();
+  const dayNames = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const dayName = dayNames[new Date().getDay()];
+  const idx = data.sessions.findIndex(s => s.date === today);
+  if (idx !== -1) data.sessions.splice(idx, 1);
+  else data.sessions.push({ date: today, day: dayName });
+  save(data);
+  renderStats();
+}
+
+function clearSessions() {
+  if (!confirm('¿Borrar historial?')) return;
+  data.sessions = [];
+  save(data);
+  renderStats();
+}
+
+function renderStats() {
+  const today = localDate();
+  const ws = getWeekStart(today);
+  const thisWeek = data.sessions.filter(s => s.date >= ws);
+  document.getElementById('stat-sessions').textContent = thisWeek.length;
+  document.getElementById('stat-total').textContent = data.sessions.length;
+  const pct = Math.min(100, Math.round(thisWeek.length / 3 * 100));
+  document.getElementById('stat-goal-pct').textContent = pct + '%';
+  document.getElementById('stat-goal-sub').textContent = thisWeek.length + ' de 3 sesiones';
+
+  // Streak
+  let streak = 0;
+  const weeks = new Set(data.sessions.map(s => getWeekStart(s.date)));
+  const arr = Array.from(weeks).sort().reverse();
+  const [wy,wm,wd] = ws.split('-').map(Number);
+  let check = new Date(wy, wm-1, wd);
+  for (const w of arr) {
+    const cs = check.getFullYear()+'-'+String(check.getMonth()+1).padStart(2,'0')+'-'+String(check.getDate()).padStart(2,'0');
+    if (w === cs) { streak++; check.setDate(check.getDate()-7); } else break;
+  }
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('stat-streak-sub').textContent = streak === 1 ? 'semana activa' : 'semanas seguidas';
+
+  // Button
+  const marked = data.sessions.some(s => s.date === today);
+  const btn = document.getElementById('btnMarkSession');
+  if (btn) {
+    btn.textContent = marked ? '↩ Desmarcar sesión de hoy' : '✓ Marcar sesión de hoy';
+    btn.style.background = marked ? 'var(--warn)' : 'var(--accent)';
+  }
+
+  // Session history
+  const hist = document.getElementById('sessionHistory');
+  const sorted = [...data.sessions].sort((a,b) => b.date.localeCompare(a.date)).slice(0,12);
+  hist.innerHTML = sorted.length === 0
+    ? '<div class="empty-state">Todavía no hay sesiones registradas.</div>'
+    : sorted.map(s => `<div class="session-item"><div><div class="si-day">${s.day}</div><div class="si-date">${s.date}</div></div><span class="si-badge">✓ Completada</span></div>`).join('');
+
+  // Weights
+  const wp = document.getElementById('weightsProgressContainer');
+  const exData = Object.entries(data.weights).filter(([,v]) => v && v.length > 0);
+  if (!exData.length) { wp.innerHTML = '<div class="empty-state">Guardá pesos en los ejercicios para ver la progresión.</div>'; return; }
+  wp.innerHTML = exData.map(([exId, entries]) => {
+    const name = EXERCISES[exId] || exId;
+    const last5 = entries.slice(-5);
+    const maxV = Math.max(...last5.map(e => e.kg));
+    const first = last5[0].kg, latest = last5[last5.length-1].kg;
+    const diff = latest - first;
+    const diffStr = diff > 0 ? `<b>+${diff}kg ↑</b>` : diff < 0 ? `<b style="color:var(--warn)">${diff}kg ↓</b>` : '<b>= igual</b>';
+    const bars = last5.map((e,i) => {
+      const h = maxV > 0 ? Math.max(6, Math.round(e.kg/maxV*36)) : 6;
+      return `<div><div class="ews-bar${i===last5.length-1?' latest':''}" style="height:${h}px"></div><div class="ews-bar-val">${e.kg}</div></div>`;
+    }).join('');
+    return `<div class="ex-weight-summary"><div class="ews-name">${name}</div><div class="ews-bars">${bars}</div><div class="ews-meta"><span>Último: <b>${latest}kg</b></span><span>${diffStr}</span></div></div>`;
+  }).join('');
+}
+
+
+// ============ MEMORY CHAT ============
+function toggleChat() {
+  const panel = document.getElementById('chatPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    document.getElementById('chatInput').focus();
+  }
+}
+
+function buildWeightContext() {
+  // Build a readable summary of all saved weights for the AI
+  const lines = [];
+  for (const [exId, entries] of Object.entries(data.weights)) {
+    if (!entries || entries.length === 0) continue;
+    const name = EXERCISES[exId] || exId;
+    const last = entries[entries.length - 1];
+    const prev = entries.length > 1 ? entries[entries.length - 2] : null;
+    let line = `- ${name}: último registro ${last.kg}kg (${last.date})`;
+    if (prev) line += `, anterior ${prev.kg}kg (${prev.date})`;
+    if (entries.length > 0) {
+      const first = entries[0];
+      const diff = last.kg - first.kg;
+      if (diff !== 0) line += `. Progresión total: ${diff > 0 ? '+' : ''}${diff}kg desde ${first.date}`;
+    }
+    lines.push(line);
+  }
+  return lines.length > 0 ? lines.join('\n') : 'No hay pesos registrados todavía.';
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('chatSend');
+  const messages = document.getElementById('chatMessages');
+  const text = input.value.trim();
+  if (!text) return;
+
+  // Add user message
+  const userDiv = document.createElement('div');
+  userDiv.className = 'chat-msg user';
+  userDiv.textContent = text;
+  messages.appendChild(userDiv);
+  input.value = '';
+  sendBtn.disabled = true;
+
+  // Add thinking indicator
+  const thinkDiv = document.createElement('div');
+  thinkDiv.className = 'chat-msg thinking';
+  thinkDiv.textContent = 'consultando historial...';
+  messages.appendChild(thinkDiv);
+  messages.scrollTop = messages.scrollHeight;
+
+  const weightContext = buildWeightContext();
+  const systemPrompt = `Sos el asistente de entrenamiento de Luciano, que está en rehabilitación post-operación de LCA (3 meses). Tenés acceso al historial completo de pesos que registró en su app de gym.
+
+HISTORIAL DE PESOS REGISTRADOS:
+${weightContext}
+
+Respondé de forma muy corta y directa (1-3 líneas). Usá el tuteo informal. Si no hay datos de un ejercicio, decilo claramente. No inventes datos.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    const responseData = await res.json();
+    const reply = responseData.content?.[0]?.text || 'No pude obtener respuesta.';
+    thinkDiv.className = 'chat-msg assistant';
+    thinkDiv.textContent = reply;
+  } catch(e) {
+    thinkDiv.className = 'chat-msg assistant';
+    thinkDiv.textContent = 'Error al conectar. Revisá tu conexión.';
+  }
+
+  sendBtn.disabled = false;
+  messages.scrollTop = messages.scrollHeight;
+}
+
+// ============ INIT ============
+document.getElementById('timerRing').style.strokeDasharray = CIRC;
+document.getElementById('timerRing').style.strokeDashoffset = 0;
+initTimer();
+updateProgress();
+</script>
+</body>
+</html>
